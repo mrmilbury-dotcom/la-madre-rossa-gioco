@@ -424,6 +424,34 @@ func _verifica_effetti(b: Dictionary) -> void:
 					errori.append("%s: '>> vai %s' ma non è una STANZA o un EVENTO" % [b["dove"], e["x"]])
 
 
+## Legge un file semplice "chiave: testo" (come storia/pagina_iniziale.txt).
+## Restituisce {"valori": {...}, "errori": [...]}. Righe vuote e // ignorate.
+static func leggi_chiavi(percorso: String, ammesse: Array = []) -> Dictionary:
+	var valori := {}
+	var errori: Array[String] = []
+	var fa := FileAccess.open(percorso, FileAccess.READ)
+	if fa == null:
+		errori.append("Impossibile aprire %s" % percorso)
+		return {"valori": valori, "errori": errori}
+	var righe := fa.get_as_text().replace("\r\n", "\n").replace("\r", "\n").split("\n")
+	fa.close()
+	var nome := percorso.get_file()
+	for i in righe.size():
+		var t := String(righe[i]).strip_edges()
+		if t == "" or t.begins_with("//"):
+			continue
+		var p := t.find(":")
+		if p <= 0:
+			errori.append("%s, riga %d: manca 'chiave:' all'inizio della riga" % [nome, i + 1])
+			continue
+		var k := t.substr(0, p).strip_edges().to_lower()
+		if not ammesse.is_empty() and not ammesse.has(k):
+			errori.append("%s, riga %d: voce sconosciuta '%s' (ammesse: %s)" % [nome, i + 1, k, ", ".join(PackedStringArray(ammesse))])
+			continue
+		valori[k] = t.substr(p + 1).strip_edges()
+	return {"valori": valori, "errori": errori}
+
+
 func testo_ricordo(rid: String) -> String:
 	if not ricordi.has(rid):
 		return ""
