@@ -4,16 +4,23 @@
 extends Control
 
 const LINEE := {
-	"baldr": {
-		"cartella": "res://storia/baldr",
-		"titolo": "La Piattaforma Baldr",
-		"sottotitolo": "Mar di Norvegia. Sette settimane dopo. Qualcuno deve andare a riprendere le borse.",
-	},
-	"dee": {
-		"cartella": "res://storia/dee",
-		"titolo": "La RSS Arthur Dee",
-		"sottotitolo": "Mare di Barents. Una tempesta che nessuno ha previsto. Di nuovo.",
-	},
+	"baldr": {"cartella": "res://storia/baldr"},
+	"dee": {"cartella": "res://storia/dee"},
+}
+
+# I testi della pagina iniziale si modificano in storia/pagina_iniziale.txt.
+# Questi sono solo i valori di riserva, usati se una voce manca dal file.
+const FILE_PAGINA_INIZIALE := "res://storia/pagina_iniziale.txt"
+const TESTI_INIZIALI := {
+	"titolo": "E M I S S A R I",
+	"sottotitolo": "un'esplorazione da «La madre rossa» di Maico Morellini",
+	"invito": "Scegli dove salire a bordo.",
+	"baldr_titolo": "La Piattaforma Baldr",
+	"baldr_descrizione": "Mar di Norvegia. Sette settimane dopo. Qualcuno deve andare a riprendere le borse.",
+	"dee_titolo": "La RSS Arthur Dee",
+	"dee_descrizione": "Mare di Barents. Una tempesta che nessuno ha previsto. Di nuovo.",
+	"riprendi": "↳ riprendi la partita interrotta",
+	"crediti": "Testi tratti dall'universo di «La madre rossa» (Agenzia Alcatraz, 2026) · rssarthurdee.it",
 }
 
 # Stili visivi richiamabili dai testi con "stile: nome".
@@ -67,11 +74,13 @@ var _col_alto := Color(0.035, 0.05, 0.065)
 var _col_basso := Color(0.01, 0.02, 0.03)
 var _nebbia := 0.45
 var _impostazioni := {"suono": true, "velocita": 1, "effetti": 1}
+var testi_iniziali: Dictionary = TESTI_INIZIALI.duplicate()
 
 
 func _ready() -> void:
 	_carica_font()
 	_carica_impostazioni()
+	_carica_testi_iniziali()
 	_costruisci_sfondo()
 	_costruisci_titolo()
 	_costruisci_gioco()
@@ -218,14 +227,14 @@ func _costruisci_titolo() -> void:
 	centro.add_child(v)
 
 	var t := Label.new()
-	t.text = "E M I S S A R I"
+	t.text = testi_iniziali["titolo"]
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_font_override("font", font_mono)
 	t.add_theme_font_size_override("font_size", 30)
 	t.add_theme_color_override("font_color", COL_VOCE)
 	v.add_child(t)
 	var st := Label.new()
-	st.text = "un'esplorazione da «La madre rossa» di Maico Morellini"
+	st.text = testi_iniziali["sottotitolo"]
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	st.add_theme_font_override("font", font_corsivo)
@@ -236,7 +245,7 @@ func _costruisci_titolo() -> void:
 	sp.custom_minimum_size = Vector2(0, 18)
 	v.add_child(sp)
 	var dove := Label.new()
-	dove.text = "Scegli dove salire a bordo."
+	dove.text = testi_iniziali["invito"]
 	dove.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dove.add_theme_font_size_override("font_size", 21)
 	v.add_child(dove)
@@ -254,7 +263,7 @@ func _costruisci_titolo() -> void:
 	opzioni.add_theme_constant_override("v_separation", 8)
 	v.add_child(opzioni)
 	var crediti := Label.new()
-	crediti.text = "Testi tratti dall'universo di «La madre rossa» (Agenzia Alcatraz, 2026) · rssarthurdee.it"
+	crediti.text = testi_iniziali["crediti"]
 	crediti.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	crediti.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	crediti.add_theme_font_override("font", font_mono)
@@ -416,9 +425,8 @@ func _mostra_titolo() -> void:
 	for c in scatola.get_children():
 		c.queue_free()
 	for lid in LINEE:
-		var info: Dictionary = LINEE[lid]
 		var b := Button.new()
-		b.text = "%s\n%s" % [info["titolo"].to_upper(), info["sottotitolo"]]
+		b.text = "%s\n%s" % [_titolo_linea(lid).to_upper(), testi_iniziali[lid + "_descrizione"]]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_override("font", font_serif)
@@ -428,7 +436,7 @@ func _mostra_titolo() -> void:
 		scatola.add_child(b)
 		if FileAccess.file_exists(_percorso_salvataggio(lid)):
 			var c := Button.new()
-			c.text = "↳ riprendi la partita interrotta"
+			c.text = testi_iniziali["riprendi"]
 			c.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			c.pressed.connect(_riprendi_partita.bind(lid))
 			scatola.add_child(c)
@@ -464,6 +472,19 @@ func _aggiorna_opzioni() -> void:
 		_salva_impostazioni()
 		_aggiorna_opzioni())
 	o.add_child(b3)
+
+
+func _carica_testi_iniziali() -> void:
+	var letto := Storia.leggi_chiavi(FILE_PAGINA_INIZIALE, TESTI_INIZIALI.keys())
+	for k in letto["valori"]:
+		if String(letto["valori"][k]) != "":
+			testi_iniziali[k] = letto["valori"][k]
+	for e in letto["errori"]:
+		push_warning(e)
+
+
+func _titolo_linea(lid: String) -> String:
+	return String(testi_iniziali.get(lid + "_titolo", lid))
 
 
 func _applica_velocita() -> void:
@@ -636,7 +657,7 @@ func _ricostruisci_azioni() -> void:
 		riquadro_azioni.add_child(f)
 		_aggiungi_pulsante(f, "Torna al titolo", _torna_al_titolo)
 		var altra := "dee" if linea_id == "baldr" else "baldr"
-		_aggiungi_pulsante(f, "Sali a bordo dell'altra: %s" % LINEE[altra]["titolo"], _nuova_partita.bind(altra))
+		_aggiungi_pulsante(f, "Sali a bordo dell'altra: %s" % _titolo_linea(altra), _nuova_partita.bind(altra))
 		_aggiungi_pulsante(f, "Rileggi i ricordi", _apri_ricordi)
 		return
 	riga_cmd.visible = true
