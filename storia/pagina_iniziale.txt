@@ -1,0 +1,20 @@
+// =====================================================================
+// PAGINA INIZIALE
+// I testi della schermata che si vede all'apertura del gioco.
+// Si scrive così:   chiave: testo
+// Cambia solo il testo dopo i due punti. Ogni voce sta su una riga sola.
+// Se cancelli una voce, il gioco usa il testo originale.
+// =====================================================================
+
+titolo: E M I S S A R I
+sottotitolo: un'esplorazione da «La madre rossa» di Maico Morellini
+invito: Scegli dove salire a bordo.
+
+baldr_titolo: La Piattaforma Baldr
+baldr_descrizione: Mar di Norvegia. Sette settimane dopo. Qualcuno deve andare a riprendere le borse.
+
+dee_titolo: La RSS Arthur Dee
+dee_descrizione: Mare di Barents. Una tempesta che nessuno ha previsto. Di nuovo.
+
+riprendi: ↳ riprendi la partita interrotta
+crediti: Testi tratti dall'universo di «La madre rossa» (Agenzia Alcatraz, 2026) · rssarthurdee.it
