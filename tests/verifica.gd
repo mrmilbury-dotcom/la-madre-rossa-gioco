@@ -12,12 +12,27 @@ const PASSI_MAX := 400
 
 
 func _initialize() -> void:
-	var errori_totali := 0
+	var errori_totali := _verifica_pagina_iniziale()
 	for cartella in LINEE:
 		errori_totali += _verifica_linea(cartella)
 	print("")
 	print("ESITO: %s" % ("OK" if errori_totali == 0 else "%d PROBLEMI" % errori_totali))
 	quit(0 if errori_totali == 0 else 1)
+
+
+func _verifica_pagina_iniziale() -> int:
+	var principale = load("res://scripts/main.gd")
+	var ammesse: Array = principale.TESTI_INIZIALI.keys()
+	var letto := Storia.leggi_chiavi(principale.FILE_PAGINA_INIZIALE, ammesse)
+	print("\n=== pagina iniziale ===")
+	for e in letto["errori"]:
+		print("  ERRORE: ", e)
+	for k in ammesse:
+		if not letto["valori"].has(k) or String(letto["valori"][k]) == "":
+			print("  avviso: manca la voce '%s', uso il testo originale" % k)
+	if letto["errori"].is_empty():
+		print("voci lette: %d su %d" % [letto["valori"].size(), ammesse.size()])
+	return letto["errori"].size()
 
 
 func _verifica_linea(cartella: String) -> int:
