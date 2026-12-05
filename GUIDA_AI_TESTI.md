@@ -7,6 +7,8 @@ Tutti i testi stanno in due cartelle:
 
 Sono normali file `.txt`, uno per stanza. **Non serve toccare il codice.**
 
+I testi della **pagina iniziale** (titolo, sottotitolo, nomi e descrizioni delle due linee, crediti) stanno in `storia/pagina_iniziale.txt`. Lì il formato è ancora più semplice: una voce per riga, `chiave: testo`. Cambia solo quello che viene dopo i due punti; i nomi delle voci (`titolo`, `invito`, `baldr_descrizione`…) devono restare uguali. Il titolo di ciascuna linea scritto qui compare anche nel pulsante «Sali a bordo dell'altra» alla fine della partita.
+
 ## Il modo più semplice: dal sito di GitHub
 
 1. Apri il repository su github.com, entra in `storia/baldr` (o `storia/dee`) e clicca sul file.
